@@ -6,12 +6,14 @@ import android.graphics.Bitmap;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 
 import com.netessx.qutschedule.R;
 import com.netessx.qutschedule.ai.AiClient;
+import com.netessx.qutschedule.data.AiDebugStore;
 import com.netessx.qutschedule.data.AiSettings;
 import com.netessx.qutschedule.data.ScheduleStore;
 import com.netessx.qutschedule.model.Todo;
@@ -32,7 +34,7 @@ public class TodoCaptureService extends Service {
 
     private static final int WORKING_ID = 0x71110002;
     private static final long CAPTURE_DELAY_MS = 350;
-    private static final long CAPTURE_TIMEOUT_MS = 20_000;
+    private static final long CAPTURE_TIMEOUT_MS = 30_000;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -70,6 +72,7 @@ public class TodoCaptureService extends Service {
         ScreenshotAccessibilityService.capture(new ScreenshotAccessibilityService.Callback() {
             @Override
             public void onCaptured(Bitmap bitmap) {
+                Log.i("QutShot", "captured " + bitmap.getWidth() + "x" + bitmap.getHeight());
                 io.execute(() -> process(bitmap));
             }
 
@@ -84,22 +87,25 @@ public class TodoCaptureService extends Service {
         AiClient.Result result = AiClient.recognize(bitmap, AiSettings.get(this),
                 LocalDateTime.now());
         bitmap.recycle();
+        AiDebugStore.save(this, result.raw);
         if (!result.ok()) {
             fail(result.error);
             return;
         }
-        Todo todo = result.todo;
         ScheduleStore store = ScheduleStore.get(this);
-        store.data().todos.add(todo);
+        store.data().todos.addAll(result.todos);
         store.save();
         TodoReminderScheduler.sync(this);
         com.netessx.qutschedule.widget.TodoWidgetProvider.updateAll(this);
-        QuickTodoNotifier.notifyResult(this, todo);
-        toast(getString(R.string.todo_capture_added) + "：" + todo.title);
+        QuickTodoNotifier.notifyResult(this, result.todos);
+        toast(result.todos.size() == 1
+                ? getString(R.string.todo_capture_added) + "：" + result.todos.get(0).title
+                : getString(R.string.todo_capture_added_multi, result.todos.size()));
         finish();
     }
 
     private void fail(String message) {
+        Log.i("QutShot", "fail: " + message);
         if (running.compareAndSet(true, false)) {
             QuickTodoNotifier.notifyError(this, message);
         }

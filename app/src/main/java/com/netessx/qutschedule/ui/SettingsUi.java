@@ -142,6 +142,21 @@ public final class SettingsUi {
         return field(ctx, hint, value, InputType.TYPE_CLASS_TEXT);
     }
 
+    /** 多行输入框，用于提示词这类长文本。 */
+    public static TextInputLayout multilineRow(Context ctx, String hint, String value, int minLines) {
+        TextInputLayout field = field(ctx, hint, value,
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        EditText edit = field.getEditText();
+        if (edit != null) {
+            edit.setMinLines(minLines);
+            edit.setGravity(Gravity.TOP | Gravity.START);
+            edit.setInputType(InputType.TYPE_CLASS_TEXT
+                    | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                    | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        }
+        return field;
+    }
+
     public static TextInputLayout numberRow(Context ctx, String hint, String value) {
         return field(ctx, hint, value, InputType.TYPE_CLASS_NUMBER);
     }

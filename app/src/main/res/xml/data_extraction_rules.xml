@@ -5,6 +5,8 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="zf/" />
+    <!-- 最近一次识别的原始回答（可能含截图文字） -->
+    <exclude domain="file" path="ai/" />
         <exclude domain="file" path="app_webview/" />
         <exclude domain="database" path="webviewCookiesChromium.db" />
         <exclude domain="database" path="webviewCookiesChromiumNoPartition.db" />

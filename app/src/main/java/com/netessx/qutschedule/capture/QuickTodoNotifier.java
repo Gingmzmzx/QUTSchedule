@@ -19,6 +19,7 @@ import com.netessx.qutschedule.ui.TodoEditActivity;
 import com.netessx.qutschedule.util.Dates;
 
 import java.time.LocalDate;
+import java.util.List;
 
 /** 截图记待办相关的通知：常驻快捷入口、识别中、结果与截止提醒。 */
 public final class QuickTodoNotifier {
@@ -82,18 +83,35 @@ public final class QuickTodoNotifier {
                 .build();
     }
 
-    public static void notifyResult(Context context, Todo todo) {
+    public static void notifyResult(Context context, List<Todo> todos) {
+        if (todos == null || todos.isEmpty()) {
+            return;
+        }
         ensureChannels(context);
-        String when = describe(context, todo);
-        String text = when.isEmpty() ? todo.title : when + " · " + todo.title;
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < todos.size() && i < 3; i++) {
+            Todo todo = todos.get(i);
+            if (i > 0) {
+                text.append("\n");
+            }
+            String when = describe(context, todo);
+            text.append(when.isEmpty() ? todo.title : when + " · " + todo.title);
+        }
+        if (todos.size() > 3) {
+            text.append("\n…还有 ").append(todos.size() - 3).append(" 条");
+        }
+        Todo first = todos.get(0);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
-        PendingIntent open = PendingIntent.getActivity(context, todo.id.hashCode(),
-                TodoEditActivity.intentFor(context, todo), flags);
+        PendingIntent open = PendingIntent.getActivity(context, first.id.hashCode(),
+                TodoEditActivity.intentFor(context, first), flags);
+        String title = todos.size() == 1
+                ? context.getString(R.string.todo_capture_added)
+                : context.getString(R.string.todo_capture_added_multi, todos.size());
         Notification notification = new NotificationCompat.Builder(context, CHANNEL_CAPTURE)
                 .setSmallIcon(R.drawable.ic_day)
-                .setContentTitle(context.getString(R.string.todo_capture_added))
-                .setContentText(text)
-                .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+                .setContentTitle(title)
+                .setContentText(text.toString())
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(text.toString()))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
                 .setContentIntent(open)

@@ -5,6 +5,8 @@
 <full-backup-content>
     <!-- 抓取到的课表 JSON 与请求元数据 -->
     <exclude domain="file" path="zf/" />
+    <!-- 最近一次识别的原始回答（可能含截图文字） -->
+    <exclude domain="file" path="ai/" />
     <!-- WebView 的 cookie、LocalStorage 等登录态 -->
     <exclude domain="file" path="app_webview/" />
     <exclude domain="database" path="webviewCookiesChromium.db" />

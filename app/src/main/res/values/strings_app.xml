@@ -432,6 +432,17 @@
     <string name="ai_todo_how_title">怎么用</string>
     <string name="ai_todo_how_body">开启无障碍服务后，点通知栏常驻的「截图记待办」，应用会截取当前屏幕，交给你配置的多模态模型识别，识别出的待办会直接加入列表。</string>
     <string name="ai_todo_privacy">截图只在你点击时截取，并且只发送给你自己配置的模型服务；应用不会保存截图，也不会把 API Key 写进课表数据或备份。</string>
+    <string name="ai_todo_prompt_title">识别提示词</string>
+    <string name="ai_todo_prompt_body">默认规则会优先识别聊天记录、群通知里对方提出的要求。想让它更懂你的场景，可以在这里改写提示词。</string>
+    <string name="ai_todo_prompt_hint">留空使用默认规则；可用 {date}、{weekday}、{time} 占位符</string>
+    <string name="ai_todo_prompt_contract">输出格式固定为 JSON（found / title / type / date / time / note），提示词里不用重复写。</string>
+    <string name="ai_todo_debug_view">查看最近一次识别结果</string>
+    <string name="ai_todo_debug_title">最近一次识别</string>
+    <string name="ai_todo_debug_note">下面是模型返回的原始内容，只保存在本机、不上传。可以长按复制发给我排查。</string>
+    <string name="ai_todo_debug_empty">还没有识别记录，先截一张图试试</string>
+    <string name="ai_todo_prompt_save">保存提示词</string>
+    <string name="ai_todo_prompt_reset">恢复默认提示词</string>
+    <string name="ai_todo_prompt_reset_done">已恢复默认提示词</string>
     <string name="ai_todo_model_title">多模态模型（OpenAI 兼容）</string>
     <string name="ai_todo_base_url">接口地址</string>
     <string name="ai_todo_base_url_hint">例如 https://api.openai.com/v1</string>
@@ -465,6 +476,7 @@
     <string name="quick_todo_text">点一下，截屏识别并加入待办</string>
     <string name="todo_capture_working">正在识别截图…</string>
     <string name="todo_capture_added">已加入待办</string>
+    <string name="todo_capture_added_multi">已加入 %1$d 条待办</string>
     <string name="todo_capture_failed">识别失败</string>
     <string name="todo_remind_title">待办提醒：%1$s</string>
     <string name="channel_quick_todo_name">截图记待办入口</string>

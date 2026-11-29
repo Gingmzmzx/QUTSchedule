@@ -17,6 +17,7 @@ public final class AiSettings {
     private static final String KEY_BASE_URL = "base_url";
     private static final String KEY_API_KEY = "api_key";
     private static final String KEY_MODEL = "model";
+    private static final String KEY_PROMPT = "prompt";
 
     private final SharedPreferences prefs;
 
@@ -43,6 +44,12 @@ public final class AiSettings {
         return value == null ? "" : value.trim();
     }
 
+    /** 自定义提示词；空字符串表示用内置默认规则。 */
+    public String prompt() {
+        String value = prefs.getString(KEY_PROMPT, "");
+        return value == null ? "" : value.trim();
+    }
+
     /** 有 Key 和模型名才算配置完成。 */
     public boolean isConfigured() {
         return !apiKey().isEmpty() && !model().isEmpty();
@@ -61,6 +68,10 @@ public final class AiSettings {
     }
 
     public void save(String baseUrl, String apiKey, String model) {
+        save(baseUrl, apiKey, model, prompt());
+    }
+
+    public void save(String baseUrl, String apiKey, String model, String prompt) {
         String base = baseUrl == null ? "" : baseUrl.trim();
         if (base.isEmpty()) {
             base = DEFAULT_BASE_URL;
@@ -69,6 +80,7 @@ public final class AiSettings {
                 .putString(KEY_BASE_URL, base)
                 .putString(KEY_API_KEY, apiKey == null ? "" : apiKey.trim())
                 .putString(KEY_MODEL, model == null ? "" : model.trim())
+                .putString(KEY_PROMPT, prompt == null ? "" : prompt.trim())
                 .apply();
     }
 

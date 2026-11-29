@@ -35,6 +35,7 @@ public class AiTodoSettingsActivity extends BaseActivity {
     private TextInputLayout baseUrlField;
     private TextInputLayout apiKeyField;
     private TextInputLayout modelField;
+    private TextInputLayout promptField;
     private TextInputLayout leadField;
     private TextView accessibilityStatus;
 
@@ -79,6 +80,20 @@ public class AiTodoSettingsActivity extends BaseActivity {
         modelCard.addView(SettingsUi.buttonRow(this, getString(R.string.ai_todo_test),
                 v -> testConnection()));
 
+        SettingsUi.section(this, column, getString(R.string.ai_todo_prompt_title));
+        LinearLayout promptCard = SettingsUi.card(this, column);
+        promptCard.addView(SettingsUi.label(this, getString(R.string.ai_todo_prompt_body)));
+        promptField = SettingsUi.multilineRow(this, getString(R.string.ai_todo_prompt_hint),
+                ai.prompt(), 6);
+        promptCard.addView(promptField);
+        promptCard.addView(SettingsUi.label(this, getString(R.string.ai_todo_prompt_contract)));
+        promptCard.addView(SettingsUi.buttonRow(this, getString(R.string.ai_todo_prompt_save),
+                v -> savePrompt()));
+        promptCard.addView(SettingsUi.buttonRow(this, getString(R.string.ai_todo_prompt_reset),
+                v -> resetPrompt()));
+        promptCard.addView(SettingsUi.buttonRow(this, getString(R.string.ai_todo_debug_view),
+                v -> showLastAnswer()));
+
         SettingsUi.section(this, column, getString(R.string.ai_todo_reminder_title));
         LinearLayout reminderCard = SettingsUi.card(this, column);
         reminderCard.addView(SettingsUi.switchRow(this,
@@ -119,7 +134,7 @@ public class AiTodoSettingsActivity extends BaseActivity {
 
     private void saveModel() {
         ai.save(SettingsUi.text(baseUrlField), SettingsUi.text(apiKeyField),
-                SettingsUi.text(modelField));
+                SettingsUi.text(modelField), ai.prompt());
         toast(getString(R.string.ai_todo_saved));
     }
 
@@ -133,6 +148,42 @@ public class AiTodoSettingsActivity extends BaseActivity {
                     ? getString(R.string.ai_todo_test_ok)
                     : error));
         }, "ai-test").start();
+    }
+
+    private void savePrompt() {
+        ai.save(ai.baseUrl(), ai.apiKey(), ai.model(), SettingsUi.text(promptField));
+        SettingsUi.setText(promptField, ai.prompt());
+        toast(ai.prompt().isEmpty()
+                ? getString(R.string.ai_todo_prompt_reset_done)
+                : getString(R.string.ai_todo_saved));
+    }
+
+    private void showLastAnswer() {
+        String answer = com.netessx.qutschedule.data.AiDebugStore.last(this);
+        if (answer.trim().isEmpty()) {
+            toast(getString(R.string.ai_todo_debug_empty));
+            return;
+        }
+        TextView body = new TextView(this);
+        body.setText(answer);
+        body.setTextIsSelectable(true);
+        body.setTextSize(12);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        body.setPadding(pad, pad, pad, pad);
+        android.widget.ScrollView scroller = new android.widget.ScrollView(this);
+        scroller.addView(body);
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.ai_todo_debug_title)
+                .setMessage(R.string.ai_todo_debug_note)
+                .setView(scroller)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    private void resetPrompt() {
+        ai.save(ai.baseUrl(), ai.apiKey(), ai.model(), "");
+        SettingsUi.setText(promptField, "");
+        toast(getString(R.string.ai_todo_prompt_reset_done));
     }
 
     private void saveLead() {
