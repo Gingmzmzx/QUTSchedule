@@ -149,6 +149,24 @@ public final class ScheduleRepository {
         return out;
     }
 
+    /** 所有未完成的待办，按日期、时间从早到晚排序（首页展示用）。 */
+    public static List<Todo> openTodos(Context ctx) {
+        List<Todo> out = new ArrayList<>();
+        for (Todo todo : ScheduleStore.get(ctx).todos()) {
+            if (!todo.done) {
+                out.add(todo);
+            }
+        }
+        out.sort(Comparator
+                .comparing((Todo t) -> t.date == null ? "" : t.date)
+                .thenComparingInt(t -> {
+                    int minutes = TimeSlots.minutes(t.startTime);
+                    return minutes < 0 ? Integer.MAX_VALUE : minutes;
+                })
+                .thenComparing(t -> t.title));
+        return out;
+    }
+
     public static List<Todo> todosBetween(Context ctx, LocalDate from, LocalDate to) {
         List<Todo> out = new ArrayList<>();
         for (Todo todo : ScheduleStore.get(ctx).todos()) {

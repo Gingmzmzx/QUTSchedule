@@ -4,9 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.HorizontalScrollView;
 import android.widget.ImageButton;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -27,16 +25,14 @@ import com.netessx.qutschedule.util.Dates;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** 日程页：整月日历 + 日期轴 + 当日时间轴，课程与待办混排。 */
 public class AgendaFragment extends Fragment {
 
     private static final int CELLS = 42;
-    /** 日期轴以选中日为中心，前后各铺这么多天。 */
-    private static final int AXIS_BEFORE = 14;
-    private static final int AXIS_AFTER = 14;
-
     private LocalDate visibleMonth = LocalDate.now().withDayOfMonth(1);
     private LocalDate selected = LocalDate.now();
     private MonthGridView gridView;
@@ -44,8 +40,6 @@ public class AgendaFragment extends Fragment {
     private TextView titleView;
     private TextView selectedView;
     private TextView emptyView;
-    private LinearLayout dateAxis;
-    private HorizontalScrollView dateAxisScroll;
 
     public static AgendaFragment newInstance() {
         return new AgendaFragment();
@@ -64,8 +58,6 @@ public class AgendaFragment extends Fragment {
         selectedView = view.findViewById(R.id.tv_selected);
         emptyView = view.findViewById(R.id.tv_empty);
         gridView = view.findViewById(R.id.month_grid);
-        dateAxis = view.findViewById(R.id.date_axis);
-        dateAxisScroll = view.findViewById(R.id.date_axis_scroll);
 
         gridView.setOnDaySelectedListener(date -> {
             selected = date;
@@ -137,47 +129,6 @@ public class AgendaFragment extends Fragment {
                 visibleMonth.getYear(), visibleMonth.getMonthValue());
     }
 
-    /** 日期轴：以选中日期为中心铺开，点左右滑动浏览，点一下选中。 */
-    private void buildDateAxis() {
-        if (dateAxis == null) {
-            return;
-        }
-        dateAxis.removeAllViews();
-        LocalDate start = selected.minusDays(AXIS_BEFORE);
-        for (int i = 0; i <= AXIS_BEFORE + AXIS_AFTER; i++) {
-            final LocalDate date = start.plusDays(i);
-            boolean isSelected = date.equals(selected);
-            TextView chip = new TextView(requireContext());
-            chip.setText(date.getDayOfMonth() + "\n周" + Dates.weekName(date));
-            chip.setTextSize(11);
-            chip.setGravity(android.view.Gravity.CENTER);
-            chip.setLines(2);
-            int padH = SettingsUi.dp(requireContext(), 8);
-            int padV = SettingsUi.dp(requireContext(), 6);
-            chip.setPadding(padH, padV, padH, padV);
-            chip.setTextColor(requireContext().getColor(isSelected
-                    ? R.color.purple_500 : R.color.text_secondary));
-            chip.setTypeface(null, isSelected
-                    ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-            chip.setOnClickListener(v -> {
-                selected = date;
-                if (date.getMonthValue() != visibleMonth.getMonthValue()) {
-                    visibleMonth = date.withDayOfMonth(1);
-                }
-                refresh();
-            });
-            dateAxis.addView(chip);
-        }
-        // 选中项滚到中间
-        dateAxis.post(() -> {
-            View target = dateAxis.getChildAt(AXIS_BEFORE);
-            if (target != null) {
-                dateAxisScroll.smoothScrollTo(
-                        target.getLeft() - dateAxisScroll.getWidth() / 2, 0);
-            }
-        });
-    }
-
     /** 数据变化后由宿主调用。 */
     public void refresh() {
         if (!isAdded() || gridView == null) {
@@ -200,9 +151,19 @@ public class AgendaFragment extends Fragment {
             }
             dots[i] = colors;
         }
+        Set<LocalDate> dueDates = new HashSet<>();
+        for (Todo todo : ScheduleStore.get(requireContext()).data().todos) {
+            if (todo == null || todo.done) {
+                continue;
+            }
+            LocalDate date = Dates.parse(todo.date);
+            if (date != null && !date.isBefore(firstCell)
+                    && date.isBefore(firstCell.plusDays(CELLS))) {
+                dueDates.add(date);
+            }
+        }
         ColorPalette.refresh(ScheduleStore.get(requireContext()).coursesOf(semester.id));
-        gridView.setMonth(visibleMonth, selected, LocalDate.now(), dots);
-        buildDateAxis();
+        gridView.setMonth(visibleMonth, selected, LocalDate.now(), dots, dueDates);
 
         selectedView.setText(getString(R.string.day_title_fmt,
                 selected.format(Dates.MD), Dates.weekName(selected))

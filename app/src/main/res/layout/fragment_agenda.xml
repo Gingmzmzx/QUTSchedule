@@ -61,22 +61,6 @@
             android:textSize="13sp"
             android:textStyle="bold" />
 
-        <!-- 日期轴：左右滑动浏览，点一下选中 -->
-        <HorizontalScrollView
-            android:id="@+id/date_axis_scroll"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="6dp"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:id="@+id/date_axis"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:paddingHorizontal="8dp" />
-        </HorizontalScrollView>
-
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler"
             android:layout_width="match_parent"

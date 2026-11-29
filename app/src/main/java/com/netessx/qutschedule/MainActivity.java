@@ -23,6 +23,7 @@ import com.netessx.qutschedule.live.LiveUpdateService;
 import com.netessx.qutschedule.model.Course;
 import com.netessx.qutschedule.model.Todo;
 import com.netessx.qutschedule.reminder.ReminderScheduler;
+import com.netessx.qutschedule.reminder.TodoReminderScheduler;
 import com.netessx.qutschedule.ui.AgendaFragment;
 import com.netessx.qutschedule.ui.CourseEditActivity;
 import com.netessx.qutschedule.ui.ImportActivity;
@@ -73,6 +74,7 @@ public class MainActivity extends AppCompatActivity {
         if (store.takeUpgradeReset()) {
             // 课表刚被升级迁移清空，旧的课程提醒也要一并撤掉
             com.netessx.qutschedule.reminder.ReminderScheduler.sync(this);
+            com.netessx.qutschedule.reminder.TodoReminderScheduler.sync(this);
         }
         // 首次启动先进引导：不设内容视图就直接跳走，避免主界面闪一下
         if (!store.data().prefs.onboarded) {
@@ -133,6 +135,7 @@ public class MainActivity extends AppCompatActivity {
         com.netessx.qutschedule.ui.UpdatePrompt.checkSilently(this);
         // 顺带拉一次公告，只有没看过的 id 才会弹
         com.netessx.qutschedule.ui.NoticePrompt.check(this);
+        com.netessx.qutschedule.capture.QuickTodoNotifier.syncShortcut(this);
     }
 
     @Override
@@ -257,6 +260,8 @@ public class MainActivity extends AppCompatActivity {
             mineFragment.refresh();
         }
         ReminderScheduler.sync(this);
+        TodoReminderScheduler.sync(this);
+        com.netessx.qutschedule.widget.TodoWidgetProvider.updateAll(this);
         LiveUpdateService.refresh(this);
         ScheduleWidgetProvider.updateAll(this);
     }

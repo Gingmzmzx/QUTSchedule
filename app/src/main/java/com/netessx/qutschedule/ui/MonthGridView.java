@@ -16,7 +16,10 @@ import com.netessx.qutschedule.util.Dates;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** 月视图网格：固定 6 行 42 格，每格显示日期与当天日程的彩色圆点。 */
 public class MonthGridView extends View {
@@ -40,6 +43,7 @@ public class MonthGridView extends View {
     private LocalDate today;
     @SuppressWarnings("unchecked")
     private List<Integer>[] dotColors = new List[CELLS];
+    private Set<LocalDate> dueDates = Collections.emptySet();
 
     private OnDaySelectedListener listener;
 
@@ -50,19 +54,21 @@ public class MonthGridView extends View {
     public MonthGridView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         density = getResources().getDisplayMetrics().density;
+        setClickable(true);
         for (int i = 0; i < CELLS; i++) {
             dotColors[i] = new ArrayList<>();
         }
     }
 
     public void setMonth(LocalDate firstOfMonth, LocalDate selected, LocalDate today,
-                         List<Integer>[] dotColors) {
+                         List<Integer>[] dotColors, Set<LocalDate> dueDates) {
         this.firstOfMonth = firstOfMonth;
         this.selected = selected;
         this.today = today;
         if (dotColors != null) {
             this.dotColors = dotColors;
         }
+        this.dueDates = dueDates == null ? Collections.emptySet() : dueDates;
         invalidate();
     }
 
@@ -147,7 +153,17 @@ public class MonthGridView extends View {
             }
 
             boolean inMonth = date.getMonthValue() == firstOfMonth.getMonthValue();
-            paint.setTypeface(date.equals(today) ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+
+            if (dueDates.contains(date)) {
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(1.4f * density);
+                paint.setColor(getContext().getColor(R.color.colorError));
+                canvas.drawRoundRect(rect, 6 * density, 6 * density, paint);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setAlpha(255);
+            }
+            boolean due = dueDates.contains(date);
+            paint.setTypeface(date.equals(today) || due ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             paint.setTextSize(12 * density);
             paint.setColor(pickTextColor(date, inMonth));
             canvas.drawText(String.valueOf(date.getDayOfMonth()),
@@ -170,6 +186,10 @@ public class MonthGridView extends View {
     }
 
     private int pickTextColor(LocalDate date, boolean inMonth) {
+        if (dueDates.contains(date)) {
+            return inMonth ? getContext().getColor(R.color.colorError)
+                    : getContext().getColor(R.color.colorErrorContainer);
+        }
         if (date.equals(today)) {
             return getContext().getColor(R.color.purple_500);
         }

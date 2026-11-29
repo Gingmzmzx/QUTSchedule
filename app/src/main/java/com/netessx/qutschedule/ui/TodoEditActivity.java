@@ -191,6 +191,11 @@ public class TodoEditActivity extends BaseActivity {
             todo.endTime = end;
         }
         ScheduleStore.get(this).upsertTodo(todo);
+        if (todo.done) {
+            com.netessx.qutschedule.capture.QuickTodoNotifier.cancelReminder(this, todo.id);
+        }
+        com.netessx.qutschedule.reminder.TodoReminderScheduler.sync(this);
+        com.netessx.qutschedule.widget.TodoWidgetProvider.updateAll(this);
         setResult(RESULT_OK);
         finish();
     }
@@ -202,6 +207,9 @@ public class TodoEditActivity extends BaseActivity {
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete, (dialog, which) -> {
                     ScheduleStore.get(this).removeTodo(editing.id);
+                    com.netessx.qutschedule.capture.QuickTodoNotifier.cancelReminder(this, editing.id);
+                    com.netessx.qutschedule.reminder.TodoReminderScheduler.sync(this);
+        com.netessx.qutschedule.widget.TodoWidgetProvider.updateAll(this);
                     setResult(RESULT_OK);
                     finish();
                 })

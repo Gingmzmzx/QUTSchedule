@@ -10,6 +10,7 @@
         <exclude domain="database" path="webviewCookiesChromiumNoPartition.db" />
         <exclude domain="database" path="webview_webviewCookiesChromium.db" />
         <exclude domain="sharedpref" path="WebViewChromiumPrefs.xml" />
+        <exclude domain="sharedpref" path="ai_settings.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="zf/" />
@@ -18,5 +19,6 @@
         <exclude domain="database" path="webviewCookiesChromiumNoPartition.db" />
         <exclude domain="database" path="webview_webviewCookiesChromium.db" />
         <exclude domain="sharedpref" path="WebViewChromiumPrefs.xml" />
+        <exclude domain="sharedpref" path="ai_settings.xml" />
     </device-transfer>
 </data-extraction-rules>

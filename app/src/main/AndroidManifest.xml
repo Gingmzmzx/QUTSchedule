@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- 上课期间切勿扰模式需要用户授予「勿扰访问」 -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- 写入系统日历 -->
@@ -88,6 +89,12 @@
             android:parentActivityName=".MainActivity" />
 
         <activity
+            android:name=".ui.AiTodoSettingsActivity"
+            android:exported="false"
+            android:label="@string/ai_todo_title"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
             android:name=".ui.TodoEditActivity"
             android:exported="false"
             android:label="@string/todo_edit"
@@ -163,6 +170,14 @@
             android:name=".auto.AutoRefreshReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".capture.TodoCaptureReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".reminder.TodoReminderReceiver"
+            android:exported="false" />
+
         <service
             android:name=".auto.ZfKeepAliveJobService"
             android:exported="false"
@@ -172,6 +187,23 @@
             android:name=".auto.AutoRefreshJobService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <service
+            android:name=".capture.TodoCaptureService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <receiver
+            android:name=".widget.TodoWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.netessx.qutschedule.action.TODO_WIDGET_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/todo_widget_info" />
+        </receiver>
 
         <receiver
             android:name=".widget.ScheduleWidgetProvider"
@@ -214,6 +246,19 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Shows the ongoing class session in the status bar" />
+        </service>
+
+        <service
+            android:name=".capture.ScreenshotAccessibilityService"
+            android:exported="true"
+            android:label="@string/ai_todo_title"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service" />
         </service>
 
     </application>

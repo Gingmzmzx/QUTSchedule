@@ -16,6 +16,9 @@ public class BootReceiver extends BroadcastReceiver {
             return;
         }
         ReminderScheduler.sync(context);
+        TodoReminderScheduler.sync(context);
+        com.netessx.qutschedule.capture.QuickTodoNotifier.syncShortcut(context);
+        com.netessx.qutschedule.widget.TodoWidgetProvider.updateAll(context);
         AutoRefreshScheduler.reschedule(context);
         LiveUpdateService.refresh(context);
         // 开机后把常驻服务也拉回来；部分机型不允许开机启动前台服务，起不来就算了

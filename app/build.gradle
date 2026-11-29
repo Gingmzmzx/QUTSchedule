@@ -47,7 +47,7 @@ android {
         minSdk 26
         targetSdk 36
         versionCode computedVersionCode
-        versionName "v1.7.0 Beta2"
+        versionName "v1.8.0 Beta1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

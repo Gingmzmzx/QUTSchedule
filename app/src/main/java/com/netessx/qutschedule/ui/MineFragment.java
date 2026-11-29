@@ -64,6 +64,7 @@ public class MineFragment extends Fragment {
 
         add(scheduleGroup, R.drawable.ic_school, R.string.mine_import_web, WebImportActivity.class);
         add(scheduleGroup, R.drawable.ic_sync, R.string.mine_auto_refresh, AutoRefreshActivity.class);
+        add(scheduleGroup, R.drawable.ic_notifications, R.string.mine_ai_todo, AiTodoSettingsActivity.class);
         add(scheduleGroup, R.drawable.ic_file, R.string.mine_import_pdf, ImportActivity.class);
         add(scheduleGroup, R.drawable.ic_calendar, R.string.mine_semester, SettingsActivity.class);
         add(scheduleGroup, R.drawable.ic_schedule, R.string.mine_slots, SlotSchemeActivity.class);

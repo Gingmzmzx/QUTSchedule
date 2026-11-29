@@ -86,6 +86,16 @@ public class Prefs {
     /** 上一次「登录过期」通知的时间，避免每次保活都弹。 */
     public long autoRefreshNoticeAt;
 
+    // ---- 截图记待办 ----
+    /** 是否常驻「截图记待办」快捷通知。 */
+    public boolean quickCaptureEnabled;
+    /** 待办截止前是否提醒。 */
+    public boolean todoReminderEnabled = true;
+    /** 待办截止前多少分钟提醒（旧字段，保留兼容）。 */
+    public int todoReminderLeadMinutes = 60;
+    /** 多个提前量，英文逗号分隔的分钟数，例如 4320,1440,480,300,180。 */
+    public String todoReminderLeads = "4320,1440,480,300,180";
+
     public static final String REFRESH_OK = "ok";
     public static final String REFRESH_FAILED = "failed";
 
@@ -148,6 +158,51 @@ public class Prefs {
         if (autoRefreshNoticeAt < 0) {
             autoRefreshNoticeAt = 0;
         }
+        if (todoReminderLeadMinutes < 5 || todoReminderLeadMinutes > 7 * 24 * 60) {
+            todoReminderLeadMinutes = 60;
+        }
+        todoReminderLeads = normalizeLeads(todoReminderLeads);
+    }
+
+    /** 校验并整理逗号分隔的提前量：去重、从大到小排序，空值回落到默认。 */
+    public static String normalizeLeads(String raw) {
+        java.util.TreeSet<Integer> values = new java.util.TreeSet<>(java.util.Collections.reverseOrder());
+        if (raw != null) {
+            for (String part : raw.split(",")) {
+                try {
+                    int minutes = Integer.parseInt(part.trim());
+                    if (minutes >= 1 && minutes <= 60 * 24 * 30) {
+                        values.add(minutes);
+                    }
+                } catch (NumberFormatException ignored) {
+                    // 跳过非法项
+                }
+            }
+        }
+        if (values.isEmpty()) {
+            values.add(4320);
+            values.add(1440);
+            values.add(480);
+            values.add(300);
+            values.add(180);
+        }
+        StringBuilder out = new StringBuilder();
+        for (int value : values) {
+            if (out.length() > 0) {
+                out.append(',');
+            }
+            out.append(value);
+        }
+        return out.toString();
+    }
+
+    /** 解析成列表，供提醒调度使用。 */
+    public java.util.List<Integer> leadList() {
+        java.util.List<Integer> out = new java.util.ArrayList<>();
+        for (String part : normalizeLeads(todoReminderLeads).split(",")) {
+            out.add(Integer.parseInt(part));
+        }
+        return out;
     }
 
     private static boolean contains(String[] values, String value) {
@@ -203,7 +258,10 @@ public class Prefs {
         p.autoRefreshLastResult = autoRefreshLastResult;
         p.autoRefreshSessionExpired = autoRefreshSessionExpired;
         p.autoRefreshNoticeAt = autoRefreshNoticeAt;
-        p.holidayAware = holidayAware;
+        p.quickCaptureEnabled = quickCaptureEnabled;
+        p.todoReminderEnabled = todoReminderEnabled;
+        p.todoReminderLeadMinutes = todoReminderLeadMinutes;
+        p.todoReminderLeads = todoReminderLeads;
         return p;
     }
 }

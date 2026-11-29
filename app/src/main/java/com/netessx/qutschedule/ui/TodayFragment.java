@@ -99,7 +99,7 @@ public class TodayFragment extends Fragment {
 
         bindNextCard(ctx, courses, today);
         bindCourses(ctx, courses, today);
-        bindTodos(ctx, ScheduleRepository.todosOn(ctx, today));
+        bindTodos(ctx, ScheduleRepository.openTodos(ctx), today);
         bindTomorrow(ctx, today.plusDays(1));
     }
 
@@ -189,7 +189,7 @@ public class TodayFragment extends Fragment {
         }
     }
 
-    private void bindTodos(Context ctx, List<Todo> todos) {
+    private void bindTodos(Context ctx, List<Todo> todos, LocalDate today) {
         todoBox.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(ctx);
         for (final Todo todo : todos) {
@@ -197,19 +197,31 @@ public class TodayFragment extends Fragment {
             CheckBox done = row.findViewById(R.id.cb_done);
             ((TextView) row.findViewById(R.id.tv_title)).setText(todo.title);
             LocalTime[] times = ScheduleRepository.timesOf(todo);
-            ((TextView) row.findViewById(R.id.tv_time)).setText(times == null
+            String clock = times == null
                     ? getString(R.string.todo_all_day)
-                    : HM.format(times[0]) + " - " + HM.format(times[1]));
+                    : HM.format(times[0]) + " - " + HM.format(times[1]);
+            LocalDate date = Dates.parse(todo.date);
+            String when = date == null || date.equals(today)
+                    ? "" : Dates.MD.format(date) + " ";
+            ((TextView) row.findViewById(R.id.tv_time)).setText(when + clock);
             done.setChecked(todo.done);
             row.setAlpha(todo.done ? 0.5f : 1f);
             done.setOnCheckedChangeListener((button, checked) -> {
                 Todo updated = todo.copy();
                 updated.done = checked;
                 ScheduleStore.get(ctx).upsertTodo(updated);
+                if (checked) {
+                    com.netessx.qutschedule.capture.QuickTodoNotifier.cancelReminder(ctx, todo.id);
+                }
+                com.netessx.qutschedule.reminder.TodoReminderScheduler.sync(ctx);
+                com.netessx.qutschedule.widget.TodoWidgetProvider.updateAll(ctx);
                 ((MainActivity) requireActivity()).refreshAll();
             });
-            row.setOnClickListener(v -> startActivity(
-                    TodoEditActivity.intentFor(ctx, todo.id, LocalDate.parse(todo.date))));
+            row.setOnClickListener(v -> {
+                LocalDate target = Dates.parse(todo.date);
+                startActivity(TodoEditActivity.intentFor(ctx, todo.id,
+                        target == null ? today : target));
+            });
             todoBox.addView(row);
         }
         if (todos.isEmpty()) {

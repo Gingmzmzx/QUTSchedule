@@ -36,6 +36,8 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
+    <color name="due_soon">#FFF57C00</color>
+    <color name="due_week">#FFF9A825</color>
     <color name="grid_line">#1F49454F</color>
     <color name="grid_line_dark">#33FFFFFF</color>
     <color name="today_column">#146750A4</color>

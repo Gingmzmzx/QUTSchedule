@@ -11,4 +11,6 @@
     <exclude domain="database" path="webviewCookiesChromiumNoPartition.db" />
     <exclude domain="database" path="webview_webviewCookiesChromium.db" />
     <exclude domain="sharedpref" path="WebViewChromiumPrefs.xml" />
+    <!-- AI 模型配置（含 API Key） -->
+    <exclude domain="sharedpref" path="ai_settings.xml" />
 </full-backup-content>

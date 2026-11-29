@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_todo_row_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="3dp"
+    android:background="@drawable/widget_todo_row_normal"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="3dp"
+    android:paddingStart="6dp"
+    android:paddingEnd="4dp">
+
+    <TextView
+        android:id="@+id/widget_todo_accent"
+        android:layout_width="3dp"
+        android:layout_height="16dp"
+        android:layout_marginEnd="6dp"
+        android:background="@color/text_secondary" />
+
+    <TextView
+        android:id="@+id/widget_todo_row_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/block_text"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/widget_todo_due"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp" />
+</LinearLayout>

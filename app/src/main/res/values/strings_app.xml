@@ -41,12 +41,12 @@
     <string name="today_countdown_fmt">%1$d 分钟后开始</string>
     <string name="today_remaining_fmt">还剩 %1$d 分钟</string>
     <string name="today_section_timeline">今日课程</string>
-    <string name="today_section_todo">今日待办</string>
+    <string name="today_section_todo">未完成的待办</string>
     <string name="today_section_tomorrow">明日预告</string>
     <string name="today_state_finished">已结束</string>
     <string name="today_state_ongoing">进行中</string>
     <string name="today_state_upcoming">未开始</string>
-    <string name="today_no_todo">今天没有待办</string>
+    <string name="today_no_todo">还没有待办</string>
     <string name="today_tomorrow_none">明天没有课</string>
 
     <!-- 日程页 -->
@@ -426,4 +426,61 @@
     <string name="onboarding_auto_title">设置自动刷新</string>
     <string name="onboarding_auto_body">开启后，应用会在设定的时间自动登录教务系统更新课表。只替换抓取的课程，手动添加的不会动；完成后会发通知。</string>
     <string name="onboarding_auto_skip">也可以稍后在「我的 → 自动刷新课表」里设置。</string>
+
+    <string name="mine_ai_todo">AI 截图待办</string>
+    <string name="ai_todo_title">AI 截图待办</string>
+    <string name="ai_todo_how_title">怎么用</string>
+    <string name="ai_todo_how_body">开启无障碍服务后，点通知栏常驻的「截图记待办」，应用会截取当前屏幕，交给你配置的多模态模型识别，识别出的待办会直接加入列表。</string>
+    <string name="ai_todo_privacy">截图只在你点击时截取，并且只发送给你自己配置的模型服务；应用不会保存截图，也不会把 API Key 写进课表数据或备份。</string>
+    <string name="ai_todo_model_title">多模态模型（OpenAI 兼容）</string>
+    <string name="ai_todo_base_url">接口地址</string>
+    <string name="ai_todo_base_url_hint">例如 https://api.openai.com/v1</string>
+    <string name="ai_todo_api_key">API Key</string>
+    <string name="ai_todo_model">模型名</string>
+    <string name="ai_todo_model_hint">例如 gpt-4o-mini、qwen-vl-max</string>
+    <string name="ai_todo_save">保存配置</string>
+    <string name="ai_todo_test">测试连接</string>
+    <string name="ai_todo_saved">已保存</string>
+    <string name="ai_todo_testing">正在测试连接…</string>
+    <string name="ai_todo_test_ok">连接成功，模型可用</string>
+    <string name="ai_todo_reminder_title">截止提醒</string>
+    <string name="ai_todo_reminder_switch">待办截止前提醒</string>
+    <string name="ai_todo_lead">提前提醒（分钟，逗号分隔）</string>
+    <string name="ai_todo_lead_save">保存提醒设置</string>
+    <string name="ai_todo_lead_hint">例如 4320,1440,480,300,180：提前 3 天、1 天、8 小时、5 小时、3 小时各提醒一次。</string>
+    <string name="widget_todo_title">待办</string>
+    <string name="widget_todo_header">待办 · QUTSchedule</string>
+    <string name="widget_todo_none">没有未完成的待办</string>
+    <string name="widget_todo_more">还有 %1$d 条</string>
+    <string name="widget_todo_label">待办小组件</string>
+    <string name="ai_todo_shortcut_title">快捷入口</string>
+    <string name="ai_todo_shortcut_switch">在通知栏常驻「截图记待办」入口</string>
+    <string name="ai_todo_accessibility_ready">无障碍服务已开启，可以截图</string>
+    <string name="ai_todo_accessibility_missing">无障碍服务未开启，点击下面的按钮去开启</string>
+    <string name="ai_todo_open_accessibility">打开无障碍设置</string>
+    <string name="ai_todo_capture_now">立即截图</string>
+    <string name="ai_todo_need_config">请先填写 API Key 和模型名</string>
+    <string name="ai_todo_need_accessibility">请先在系统设置里开启「截图识别待办」无障碍服务</string>
+    <string name="quick_todo_title">截图记待办</string>
+    <string name="quick_todo_text">点一下，截屏识别并加入待办</string>
+    <string name="todo_capture_working">正在识别截图…</string>
+    <string name="todo_capture_added">已加入待办</string>
+    <string name="todo_capture_failed">识别失败</string>
+    <string name="todo_remind_title">待办提醒：%1$s</string>
+    <string name="channel_quick_todo_name">截图记待办入口</string>
+    <string name="channel_quick_todo_desc">通知栏常驻的快捷入口</string>
+    <string name="channel_todo_capture_name">待办识别结果</string>
+    <string name="channel_todo_capture_desc">截图识别成功或失败的通知</string>
+    <string name="channel_todo_remind_name">待办截止提醒</string>
+    <string name="channel_todo_remind_desc">待办临近截止时的提醒</string>
+    <string name="accessibility_description">用于「截图记待办」：只在你点击通知时截取当前屏幕，交给 AI 识别待办内容。</string>
+
+    <string name="widget_due_overdue">已逾期 %1$s</string>
+    <string name="widget_due_minutes">剩 %1$d 分钟</string>
+    <string name="widget_due_hours">剩 %1$d 小时</string>
+    <string name="widget_due_days">剩 %1$d 天</string>
+    <string name="widget_due_now">即将截止</string>
+    <string name="widget_duration_minutes">%1$d 分钟</string>
+    <string name="widget_duration_hours">%1$d 小时</string>
+    <string name="widget_duration_days">%1$d 天</string>
 </resources>
