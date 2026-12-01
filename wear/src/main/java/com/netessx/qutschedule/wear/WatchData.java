@@ -12,6 +12,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -55,6 +56,7 @@ final class WatchData {
         int dayOfWeek;
         int startSlot = 1;
         int endSlot = 2;
+        String type = "COURSE";
         final List<Integer> weeks = new ArrayList<>();
     }
 
@@ -91,11 +93,38 @@ final class WatchData {
         }
     }
 
+    /** 一条待办：单日、可勾选，截止时间可能只精确到日期。 */
+    static final class Todo {
+        String id = "";
+        String title = "";
+        String type = "TODO";
+        String date = "";
+        LocalTime startTime;
+        LocalTime endTime;
+        boolean done;
+        String note = "";
+
+        LocalDate day() {
+            return parseDate(date);
+        }
+
+        /** 截止时刻：有结束时间用结束时间，否则用开始时间，都没有按当天 23:59。 */
+        LocalDateTime deadline() {
+            LocalDate day = day();
+            if (day == null) {
+                return null;
+            }
+            LocalTime time = endTime != null ? endTime : startTime;
+            return LocalDateTime.of(day, time == null ? LocalTime.of(23, 59) : time);
+        }
+    }
+
     String semesterName = "";
     LocalDate startMonday;
     int totalWeeks = 20;
 
     private final List<Course> courses = new ArrayList<>();
+    private final List<Todo> todos = new ArrayList<>();
     private final List<Shift> shifts = new ArrayList<>();
     private final List<Rule> rules = new ArrayList<>();
     private final List<Scheme> schemes = new ArrayList<>();
@@ -226,6 +255,7 @@ final class WatchData {
                 course.startSlot = Math.max(1, raw.optInt("startSlot", 1));
                 course.endSlot = Math.max(course.startSlot,
                         raw.optInt("endSlot", course.startSlot));
+                course.type = raw.optString("type", "COURSE");
                 JSONArray weeks = raw.optJSONArray("weeks");
                 if (weeks != null) {
                     for (int j = 0; j < weeks.length(); j++) {
@@ -233,6 +263,28 @@ final class WatchData {
                     }
                 }
                 data.courses.add(course);
+            }
+        }
+
+        JSONArray todos = root.optJSONArray("todos");
+        if (todos != null) {
+            for (int i = 0; i < todos.length(); i++) {
+                JSONObject raw = todos.optJSONObject(i);
+                if (raw == null) {
+                    continue;
+                }
+                Todo todo = new Todo();
+                todo.id = raw.optString("id", "");
+                todo.title = raw.optString("title", "");
+                todo.type = raw.optString("type", "TODO");
+                todo.date = raw.optString("date", "");
+                todo.startTime = parseTime(raw.optString("startTime", ""));
+                todo.endTime = parseTime(raw.optString("endTime", ""));
+                todo.done = raw.optBoolean("done", false);
+                todo.note = raw.optString("note", "");
+                if (todo.day() != null) {
+                    data.todos.add(todo);
+                }
             }
         }
 
@@ -273,6 +325,7 @@ final class WatchData {
                 }
             }
         }
+        ColorPalette.refresh(data.courses);
         return data;
     }
 
@@ -323,6 +376,38 @@ final class WatchData {
             }
         }
         return found;
+    }
+
+    /** 未完成的待办，按截止时间从早到晚。 */
+    List<Todo> openTodos() {
+        List<Todo> out = new ArrayList<>();
+        for (Todo todo : todos) {
+            if (!todo.done && todo.day() != null) {
+                out.add(todo);
+            }
+        }
+        Collections.sort(out, new Comparator<Todo>() {
+            @Override
+            public int compare(Todo a, Todo b) {
+                LocalDateTime da = a.deadline();
+                LocalDateTime db = b.deadline();
+                if (da == null || db == null) {
+                    return da == null ? 1 : -1;
+                }
+                return da.compareTo(db);
+            }
+        });
+        return out;
+    }
+
+    /** 某天是否有未完成待办的截止。 */
+    boolean hasDue(LocalDate date) {
+        for (Todo todo : todos) {
+            if (!todo.done && date.equals(todo.day())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 某天的全部课，已按开始时间排序。 */
