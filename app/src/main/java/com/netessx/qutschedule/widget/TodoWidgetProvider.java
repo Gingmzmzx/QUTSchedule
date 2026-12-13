@@ -28,7 +28,13 @@ public class TodoWidgetProvider extends AppWidgetProvider {
     public static final String ACTION_REFRESH = "com.netessx.qutschedule.action.TODO_WIDGET_REFRESH";
 
     private static final String TAG = "TodoWidget";
-    private static final int MAX_ROWS = 5;
+    /** 行数随小组件高度变化：至少 1 条，最多 12 条。 */
+    private static final int MIN_ROWS = 1;
+    private static final int MAX_ROWS = 12;
+    /** 头部、尾部与内边距占掉的高度（dp），以及每条待办大致占用的高度（dp）。 */
+    private static final int CHROME_HEIGHT_DP = 58;
+    private static final int ROW_HEIGHT_DP = 24;
+    private static final int DEFAULT_ROWS = 3;
 
     /** 距 DDL 的分档（分钟）。 */
     private static final long URGENT_MINUTES = 6 * 60;
@@ -43,8 +49,14 @@ public class TodoWidgetProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
         for (int id : appWidgetIds) {
-            manager.updateAppWidget(id, render(context));
+            manager.updateAppWidget(id, render(context, manager, id));
         }
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager,
+                                          int appWidgetId, android.os.Bundle newOptions) {
+        manager.updateAppWidget(appWidgetId, render(context, manager, appWidgetId));
     }
 
     @Override
@@ -59,13 +71,13 @@ public class TodoWidgetProvider extends AppWidgetProvider {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, TodoWidgetProvider.class));
         for (int id : ids) {
-            manager.updateAppWidget(id, render(context));
+            manager.updateAppWidget(id, render(context, manager, id));
         }
     }
 
-    private static RemoteViews render(Context context) {
+    private static RemoteViews render(Context context, AppWidgetManager manager, int id) {
         try {
-            return build(context);
+            return build(context, rowsFor(manager, id));
         } catch (RuntimeException e) {
             Log.e(TAG, "渲染待办小组件失败，退回最简样式", e);
             RemoteViews fallback = new RemoteViews(context.getPackageName(),
@@ -77,12 +89,37 @@ public class TodoWidgetProvider extends AppWidgetProvider {
         }
     }
 
-    private static RemoteViews build(Context context) {
+    /** 小组件当前高度能放下的行数。 */
+    static int rowsFor(AppWidgetManager manager, int id) {
+        int height = 0;
+        if (manager != null) {
+            android.os.Bundle options = manager.getAppWidgetOptions(id);
+            if (options != null) {
+                height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+                if (height <= 0) {
+                    height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+                }
+            }
+        }
+        return rowsFor(height);
+    }
+
+    /** 纯函数便于单测：heightDp<=0 时用默认行数。 */
+    static int rowsFor(int heightDp) {
+        if (heightDp <= 0) {
+            return DEFAULT_ROWS;
+        }
+        int usable = heightDp - CHROME_HEIGHT_DP;
+        int rows = usable / ROW_HEIGHT_DP;
+        return Math.max(MIN_ROWS, Math.min(MAX_ROWS, rows));
+    }
+
+    private static RemoteViews build(Context context, int maxRows) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_todo);
         views.removeAllViews(R.id.widget_todo_rows);
 
         List<Todo> todos = ScheduleRepository.openTodos(context);
-        int shown = Math.min(MAX_ROWS, todos.size());
+        int shown = Math.min(maxRows, todos.size());
         LocalDate today = LocalDate.now();
         LocalDateTime now = LocalDateTime.now();
         for (int i = 0; i < shown; i++) {

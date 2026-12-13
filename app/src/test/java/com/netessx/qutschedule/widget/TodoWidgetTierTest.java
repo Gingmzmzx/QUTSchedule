@@ -6,6 +6,26 @@ import org.junit.Test;
 
 public class TodoWidgetTierTest {
 
+    @org.junit.Test
+    public void rowsScaleWithHeight() {
+        org.junit.Assert.assertEquals(1, TodoWidgetProvider.rowsFor(82));
+        org.junit.Assert.assertEquals(2, TodoWidgetProvider.rowsFor(110));
+        org.junit.Assert.assertEquals(4, TodoWidgetProvider.rowsFor(160));
+        org.junit.Assert.assertEquals(7, TodoWidgetProvider.rowsFor(230));
+    }
+
+    @org.junit.Test
+    public void rowsClampedToRange() {
+        org.junit.Assert.assertEquals(1, TodoWidgetProvider.rowsFor(20));
+        org.junit.Assert.assertEquals(12, TodoWidgetProvider.rowsFor(2000));
+    }
+
+    @org.junit.Test
+    public void rowsFallBackWhenHeightUnknown() {
+        org.junit.Assert.assertEquals(3, TodoWidgetProvider.rowsFor(0));
+        org.junit.Assert.assertEquals(3, TodoWidgetProvider.rowsFor(-1));
+    }
+
     private static final long HOUR = 60;
 
     @Test
