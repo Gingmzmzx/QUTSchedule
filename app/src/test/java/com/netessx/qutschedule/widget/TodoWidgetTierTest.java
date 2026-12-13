@@ -9,9 +9,10 @@ public class TodoWidgetTierTest {
     @org.junit.Test
     public void rowsScaleWithHeight() {
         org.junit.Assert.assertEquals(1, TodoWidgetProvider.rowsFor(82));
-        org.junit.Assert.assertEquals(2, TodoWidgetProvider.rowsFor(110));
-        org.junit.Assert.assertEquals(4, TodoWidgetProvider.rowsFor(160));
-        org.junit.Assert.assertEquals(7, TodoWidgetProvider.rowsFor(230));
+        org.junit.Assert.assertEquals(1, TodoWidgetProvider.rowsFor(110));
+        org.junit.Assert.assertEquals(3, TodoWidgetProvider.rowsFor(160));
+        org.junit.Assert.assertEquals(5, TodoWidgetProvider.rowsFor(230));
+        org.junit.Assert.assertEquals(7, TodoWidgetProvider.rowsFor(284));
     }
 
     @org.junit.Test

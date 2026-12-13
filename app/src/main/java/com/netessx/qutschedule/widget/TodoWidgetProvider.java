@@ -32,8 +32,8 @@ public class TodoWidgetProvider extends AppWidgetProvider {
     private static final int MIN_ROWS = 1;
     private static final int MAX_ROWS = 12;
     /** 头部、尾部与内边距占掉的高度（dp），以及每条待办大致占用的高度（dp）。 */
-    private static final int CHROME_HEIGHT_DP = 58;
-    private static final int ROW_HEIGHT_DP = 24;
+    private static final int CHROME_HEIGHT_DP = 60;
+    private static final int ROW_HEIGHT_DP = 30;
     private static final int DEFAULT_ROWS = 3;
 
     /** 距 DDL 的分档（分钟）。 */
